@@ -42,13 +42,41 @@ const ctx = canvas.getContext( '2d' );
 
 let lastTime = null;
 
+function createBricks() {
+  const bricks = [];
+  for ( let row = 0; row < BRICK_ROWS; row++ ) {
+    for ( let col = 0; col < BRICK_COLS; col++ ) {
+      bricks.push( {
+        x: BRICK_OFFSET_X + col * ( BRICK_W + BRICK_GAP ),
+        y: BRICK_OFFSET_Y + row * ( BRICK_H + BRICK_GAP ),
+        w: BRICK_W,
+        h: BRICK_H,
+        color: ROW_COLORS[ row ],
+        alive: true,
+      } );
+    }
+  }
+  return bricks;
+}
+
 function update( dt ) {
+}
+
+function drawBricks() {
+  for ( const b of state.bricks ) {
+    if ( !b.alive ) continue;
+    drawSprite( ctx, 'block_' + b.color, b.x, b.y, b.w, b.h );
+  }
 }
 
 function draw() {
   ctx.fillStyle = '#000';
   ctx.fillRect( 0, 0, CANVAS_W, CANVAS_H );
+
+  drawBricks();
 }
+
+state.bricks = createBricks();
 
 function loop( now ) {
   if ( lastTime === null ) lastTime = now;
