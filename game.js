@@ -114,6 +114,16 @@ function updateBall( dt ) {
 
   collideBallBricks();
   collideBallPaddle();
+
+  if ( b.y > CANVAS_H ) {
+    loseLife();
+  }
+}
+
+function loseLife() {
+  state.lives -= 1;
+  state.phase = 'serve';
+  stickBallToPaddle();
 }
 
 function collideBallBricks() {
@@ -196,10 +206,30 @@ function drawBall() {
   drawSprite( ctx, 'ball', b.x, b.y, b.size, b.size );
 }
 
+function drawHud() {
+  ctx.strokeStyle = '#444';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo( 0, HUD_H - 0.5 );
+  ctx.lineTo( CANVAS_W, HUD_H - 0.5 );
+  ctx.stroke();
+
+  ctx.fillStyle = '#fff';
+  ctx.font = '20px monospace';
+  ctx.textBaseline = 'middle';
+
+  ctx.textAlign = 'left';
+  ctx.fillText( 'Puntos: ' + state.score, 16, HUD_H / 2 );
+
+  ctx.textAlign = 'right';
+  ctx.fillText( 'Vidas: ' + state.lives, CANVAS_W - 16, HUD_H / 2 );
+}
+
 function draw() {
   ctx.fillStyle = '#000';
   ctx.fillRect( 0, 0, CANVAS_W, CANVAS_H );
 
+  drawHud();
   drawBricks();
   drawPaddle();
   drawBall();
