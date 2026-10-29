@@ -1,6 +1,6 @@
 # SPEC 01 — MVP jugable de Arkanoid
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
 > **Depende de:** Ninguna
 > **Fecha:** 2026-10-29
 > **Objetivo:** Una partida jugable de un solo nivel en un canvas de 800×600, con paleta, pelota, un muro de 10×6 bloques, 3 vidas, puntaje y un overlay de fin de partida.
