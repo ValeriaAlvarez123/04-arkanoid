@@ -77,8 +77,50 @@ function updatePaddle( dt ) {
   p.x = Math.max( 0, Math.min( CANVAS_W - p.w, p.x ) );
 }
 
+function stickBallToPaddle() {
+  const b = state.ball;
+  const p = state.paddle;
+  b.x = p.x + p.w / 2 - b.size / 2;
+  b.y = p.y - b.size;
+  b.vx = 0;
+  b.vy = 0;
+}
+
+function launchBall() {
+  if ( state.phase !== 'serve' ) return;
+  state.ball.vx = 0;
+  state.ball.vy = -BALL_SPEED;
+  state.phase = 'playing';
+}
+
+function updateBall( dt ) {
+  const b = state.ball;
+
+  b.x += b.vx * dt;
+  b.y += b.vy * dt;
+
+  // Paredes izquierda, derecha y superior (el techo es el borde inferior del HUD)
+  if ( b.x < 0 ) {
+    b.x = 0;
+    b.vx = Math.abs( b.vx );
+  } else if ( b.x + b.size > CANVAS_W ) {
+    b.x = CANVAS_W - b.size;
+    b.vx = -Math.abs( b.vx );
+  }
+  if ( b.y < HUD_H ) {
+    b.y = HUD_H;
+    b.vy = Math.abs( b.vy );
+  }
+}
+
 function update( dt ) {
   updatePaddle( dt );
+
+  if ( state.phase === 'serve' ) {
+    stickBallToPaddle();
+  } else if ( state.phase === 'playing' ) {
+    updateBall( dt );
+  }
 }
 
 function drawBricks() {
@@ -93,12 +135,18 @@ function drawPaddle() {
   drawSprite( ctx, 'paddle', p.x, p.y, p.w, p.h );
 }
 
+function drawBall() {
+  const b = state.ball;
+  drawSprite( ctx, 'ball', b.x, b.y, b.size, b.size );
+}
+
 function draw() {
   ctx.fillStyle = '#000';
   ctx.fillRect( 0, 0, CANVAS_W, CANVAS_H );
 
   drawBricks();
   drawPaddle();
+  drawBall();
 }
 
 // Entrada
@@ -115,6 +163,11 @@ function setKey( code, pressed ) {
 }
 
 window.addEventListener( 'keydown', ( e ) => {
+  if ( e.code === 'Space' ) {
+    e.preventDefault();
+    launchBall();
+    return;
+  }
   if ( setKey( e.code, true ) ) e.preventDefault();
 } );
 
@@ -127,7 +180,12 @@ canvas.addEventListener( 'mousemove', ( e ) => {
   state.input.mouseX = ( e.clientX - rect.left ) * ( CANVAS_W / rect.width );
 } );
 
+canvas.addEventListener( 'mousedown', () => {
+  launchBall();
+} );
+
 state.bricks = createBricks();
+stickBallToPaddle();
 
 function loop( now ) {
   if ( lastTime === null ) lastTime = now;
