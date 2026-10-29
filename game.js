@@ -111,6 +111,25 @@ function updateBall( dt ) {
     b.y = HUD_H;
     b.vy = Math.abs( b.vy );
   }
+
+  collideBallPaddle();
+}
+
+function collideBallPaddle() {
+  const b = state.ball;
+  const p = state.paddle;
+
+  if ( b.vy <= 0 ) return;
+  if ( b.x + b.size < p.x || b.x > p.x + p.w ) return;
+  if ( b.y + b.size < p.y || b.y > p.y + p.h ) return;
+
+  // -1 en el borde izquierdo, 0 en el centro, 1 en el borde derecho
+  const hit = ( ( b.x + b.size / 2 ) - ( p.x + p.w / 2 ) ) / ( p.w / 2 );
+  const angle = Math.max( -1, Math.min( 1, hit ) ) * MAX_BOUNCE_ANGLE;
+
+  b.vx = BALL_SPEED * Math.sin( angle );
+  b.vy = -BALL_SPEED * Math.cos( angle );
+  b.y = p.y - b.size;
 }
 
 function update( dt ) {
