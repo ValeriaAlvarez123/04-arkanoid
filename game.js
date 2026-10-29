@@ -59,7 +59,26 @@ function createBricks() {
   return bricks;
 }
 
+function updatePaddle( dt ) {
+  const p = state.paddle;
+  const input = state.input;
+
+  if ( input.mouseX !== null ) {
+    // El ratón coloca la paleta centrada en el cursor; se consume para que el teclado siga funcionando
+    p.x = input.mouseX - p.w / 2;
+    input.mouseX = null;
+  }
+
+  let dir = 0;
+  if ( input.left ) dir -= 1;
+  if ( input.right ) dir += 1;
+  p.x += dir * PADDLE_SPEED * dt;
+
+  p.x = Math.max( 0, Math.min( CANVAS_W - p.w, p.x ) );
+}
+
 function update( dt ) {
+  updatePaddle( dt );
 }
 
 function drawBricks() {
@@ -69,12 +88,44 @@ function drawBricks() {
   }
 }
 
+function drawPaddle() {
+  const p = state.paddle;
+  drawSprite( ctx, 'paddle', p.x, p.y, p.w, p.h );
+}
+
 function draw() {
   ctx.fillStyle = '#000';
   ctx.fillRect( 0, 0, CANVAS_W, CANVAS_H );
 
   drawBricks();
+  drawPaddle();
 }
+
+// Entrada
+function setKey( code, pressed ) {
+  if ( code === 'ArrowLeft' || code === 'KeyA' ) {
+    state.input.left = pressed;
+    return true;
+  }
+  if ( code === 'ArrowRight' || code === 'KeyD' ) {
+    state.input.right = pressed;
+    return true;
+  }
+  return false;
+}
+
+window.addEventListener( 'keydown', ( e ) => {
+  if ( setKey( e.code, true ) ) e.preventDefault();
+} );
+
+window.addEventListener( 'keyup', ( e ) => {
+  if ( setKey( e.code, false ) ) e.preventDefault();
+} );
+
+canvas.addEventListener( 'mousemove', ( e ) => {
+  const rect = canvas.getBoundingClientRect();
+  state.input.mouseX = ( e.clientX - rect.left ) * ( CANVAS_W / rect.width );
+} );
 
 state.bricks = createBricks();
 
