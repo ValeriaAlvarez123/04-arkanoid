@@ -112,7 +112,44 @@ function updateBall( dt ) {
     b.vy = Math.abs( b.vy );
   }
 
+  collideBallBricks();
   collideBallPaddle();
+}
+
+function collideBallBricks() {
+  const b = state.ball;
+
+  for ( const br of state.bricks ) {
+    if ( !br.alive ) continue;
+    if ( b.x + b.size <= br.x || b.x >= br.x + br.w ) continue;
+    if ( b.y + b.size <= br.y || b.y >= br.y + br.h ) continue;
+
+    br.alive = false;
+    state.score += POINTS_PER_BRICK;
+
+    // Rebota en el eje con menor solapamiento (lateral u horizontal)
+    const overlapX = Math.min( b.x + b.size - br.x, br.x + br.w - b.x );
+    const overlapY = Math.min( b.y + b.size - br.y, br.y + br.h - b.y );
+
+    if ( overlapX < overlapY ) {
+      if ( b.vx > 0 ) {
+        b.x = br.x - b.size;
+      } else {
+        b.x = br.x + br.w;
+      }
+      b.vx = -b.vx;
+    } else {
+      if ( b.vy > 0 ) {
+        b.y = br.y - b.size;
+      } else {
+        b.y = br.y + br.h;
+      }
+      b.vy = -b.vy;
+    }
+
+    // Como máximo un rebote contra bloques por fotograma
+    return;
+  }
 }
 
 function collideBallPaddle() {
