@@ -113,6 +113,7 @@ function updateBall( dt ) {
   }
 
   collideBallBricks();
+  if ( state.phase !== 'playing' ) return;
   collideBallPaddle();
 
   if ( b.y > CANVAS_H ) {
@@ -122,8 +123,29 @@ function updateBall( dt ) {
 
 function loseLife() {
   state.lives -= 1;
+  if ( state.lives <= 0 ) {
+    state.phase = 'gameover';
+    return;
+  }
   state.phase = 'serve';
   stickBallToPaddle();
+}
+
+function resetGame() {
+  state.score = 0;
+  state.lives = START_LIVES;
+  state.bricks = createBricks();
+  state.phase = 'serve';
+  stickBallToPaddle();
+}
+
+// Espacio o clic: lanza la pelota en 'serve' y reinicia la partida desde un overlay
+function handleAction() {
+  if ( state.phase === 'serve' ) {
+    launchBall();
+  } else if ( state.phase === 'gameover' || state.phase === 'won' ) {
+    resetGame();
+  }
 }
 
 function collideBallBricks() {
@@ -136,6 +158,11 @@ function collideBallBricks() {
 
     br.alive = false;
     state.score += POINTS_PER_BRICK;
+
+    if ( state.bricks.every( ( other ) => !other.alive ) ) {
+      state.phase = 'won';
+      return;
+    }
 
     // Rebota en el eje con menor solapamiento (lateral u horizontal)
     const overlapX = Math.min( b.x + b.size - br.x, br.x + br.w - b.x );
@@ -233,6 +260,30 @@ function draw() {
   drawBricks();
   drawPaddle();
   drawBall();
+
+  if ( state.phase === 'gameover' ) {
+    drawOverlay( 'Game Over' );
+  } else if ( state.phase === 'won' ) {
+    drawOverlay( '¡Ganaste!' );
+  }
+}
+
+function drawOverlay( title ) {
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+  ctx.fillRect( 0, 0, CANVAS_W, CANVAS_H );
+
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  ctx.font = 'bold 48px monospace';
+  ctx.fillText( title, CANVAS_W / 2, CANVAS_H / 2 - 50 );
+
+  ctx.font = '24px monospace';
+  ctx.fillText( 'Puntaje final: ' + state.score, CANVAS_W / 2, CANVAS_H / 2 + 10 );
+
+  ctx.font = '18px monospace';
+  ctx.fillText( 'Pulsa Espacio o haz clic para jugar de nuevo', CANVAS_W / 2, CANVAS_H / 2 + 60 );
 }
 
 // Entrada
@@ -251,7 +302,7 @@ function setKey( code, pressed ) {
 window.addEventListener( 'keydown', ( e ) => {
   if ( e.code === 'Space' ) {
     e.preventDefault();
-    launchBall();
+    if ( !e.repeat ) handleAction();
     return;
   }
   if ( setKey( e.code, true ) ) e.preventDefault();
@@ -267,7 +318,7 @@ canvas.addEventListener( 'mousemove', ( e ) => {
 } );
 
 canvas.addEventListener( 'mousedown', () => {
-  launchBall();
+  handleAction();
 } );
 
 state.bricks = createBricks();
