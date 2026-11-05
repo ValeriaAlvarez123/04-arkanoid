@@ -1,6 +1,6 @@
 # SPEC 01 — MVP jugable de Arkanoid
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** Ninguna
 > **Fecha:** 2026-10-29
 > **Objetivo:** Una partida jugable de un solo nivel en un canvas de 800×600, con paleta, pelota, un muro de 10×6 bloques, 3 vidas, puntaje y un overlay de fin de partida.
@@ -108,22 +108,22 @@ Requisito previo: el repositorio necesita `git init` antes de ejecutar `/spec-im
 
 ## Criterios de aceptación
 
-- [ ] Abrir `index.html` desde la raíz del repositorio carga el juego sin errores en la consola.
-- [ ] El canvas mide exactamente 800×600 px.
-- [ ] Al iniciar se muestran 60 bloques en 10 columnas y 6 filas, con los colores red, yellow, cyan, magenta, hotpink y green de arriba a abajo.
-- [ ] La paleta se mueve con las flechas ← →, con A/D y con el ratón, y nunca sale del canvas.
-- [ ] Al inicio la pelota está sobre la paleta y la acompaña hasta pulsar Espacio o hacer clic.
-- [ ] La pelota rebota en las paredes izquierda, derecha y superior.
-- [ ] Golpear la paleta cerca del borde produce un ángulo de salida mayor que golpearla en el centro.
-- [ ] Cada bloque golpeado desaparece al primer golpe y suma exactamente 10 puntos.
-- [ ] Al romper un bloque no se reproduce ninguna animación ni sonido.
-- [ ] El HUD muestra el puntaje a la izquierda y las vidas a la derecha, y ambos se actualizan al momento.
-- [ ] La partida empieza con 3 vidas.
-- [ ] Si la pelota sale por abajo se resta una vida y la pelota vuelve a quedar pegada a la paleta.
-- [ ] Con 0 vidas aparece un overlay de "Game Over" con el puntaje final.
-- [ ] Al romper los 60 bloques aparece un overlay de "¡Ganaste!" con el puntaje final (600).
-- [ ] Desde cualquiera de los dos overlays, Espacio o clic reinician la partida con 3 vidas, 0 puntos y el muro completo.
-- [ ] La velocidad de la pelota es la misma al principio y al final de la partida.
+- [x] Abrir `index.html` desde la raíz del repositorio carga el juego sin errores en la consola.
+- [x] El canvas mide exactamente 800×600 px.
+- [x] Al iniciar se muestran 60 bloques en 10 columnas y 6 filas, con los colores red, yellow, cyan, magenta, hotpink y green de arriba a abajo.
+- [x] La paleta se mueve con las flechas ← →, con A/D y con el ratón, y nunca sale del canvas.
+- [x] Al inicio la pelota está sobre la paleta y la acompaña hasta pulsar Espacio o hacer clic.
+- [x] La pelota rebota en las paredes izquierda, derecha y superior.
+- [x] Golpear la paleta cerca del borde produce un ángulo de salida mayor que golpearla en el centro.
+- [x] Cada bloque golpeado desaparece al primer golpe y suma exactamente 10 puntos.
+- [x] Al romper un bloque no se reproduce ninguna animación ni sonido.
+- [x] El HUD muestra el puntaje a la izquierda y las vidas a la derecha, y ambos se actualizan al momento.
+- [x] La partida empieza con 3 vidas.
+- [x] Si la pelota sale por abajo se resta una vida y la pelota vuelve a quedar pegada a la paleta.
+- [x] Con 0 vidas aparece un overlay de "Game Over" con el puntaje final.
+- [x] Al romper los 60 bloques aparece un overlay de "¡Ganaste!" con el puntaje final (600).
+- [x] Desde cualquiera de los dos overlays, Espacio o clic reinician la partida con 3 vidas, 0 puntos y el muro completo.
+- [x] La velocidad de la pelota es la misma al principio y al final de la partida.
 
 ---
 

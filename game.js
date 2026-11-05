@@ -248,8 +248,17 @@ function drawHud() {
   ctx.textAlign = 'left';
   ctx.fillText( 'Puntos: ' + state.score, 16, HUD_H / 2 );
 
+  // Vidas como pelotitas, alineadas a la derecha
+  const size = 16;
+  const gap = 6;
+  const iconsW = state.lives * size + Math.max( 0, state.lives - 1 ) * gap;
+  const iconsX = CANVAS_W - 16 - iconsW;
+  for ( let i = 0; i < state.lives; i++ ) {
+    drawSprite( ctx, 'ball', iconsX + i * ( size + gap ), ( HUD_H - size ) / 2, size, size );
+  }
+
   ctx.textAlign = 'right';
-  ctx.fillText( 'Vidas: ' + state.lives, CANVAS_W - 16, HUD_H / 2 );
+  ctx.fillText( 'Vidas:', iconsX - 10, HUD_H / 2 );
 }
 
 function draw() {
