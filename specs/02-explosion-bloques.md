@@ -1,6 +1,6 @@
 # SPEC 02 — Animación de explosión al romper bloques
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01
 > **Fecha:** 2026-11-05
 > **Objetivo:** Al romper un bloque se reproduce en su lugar la animación de explosión de 4 cuadros de su color durante 150 ms, y el overlay de victoria espera a que termine la última.
@@ -69,19 +69,19 @@ Convenciones:
 
 ## Criterios de aceptación
 
-- [ ] Abrir `index.html` desde la raíz del repositorio carga el juego sin errores en la consola.
-- [ ] Al romper un bloque se ve en su lugar una animación de 4 cuadros del color de ese bloque.
-- [ ] La explosión ocupa exactamente el rectángulo del bloque roto (72×24).
-- [ ] La explosión desaparece por completo unos 150 ms después del golpe.
-- [ ] Varias explosiones pueden reproducirse a la vez sin interferir entre sí.
-- [ ] La pelota atraviesa la zona de un bloque que está explotando sin rebotar en ella.
-- [ ] Romper un bloque sigue sumando exactamente 10 puntos.
-- [ ] Al romper el último bloque la pelota se queda quieta y visible hasta que termina su explosión.
-- [ ] El overlay "¡Ganaste!" aparece solo después de que termina la última explosión.
-- [ ] Espacio y clic no hacen nada mientras se espera el overlay de victoria.
-- [ ] Si se pierde una vida mientras un bloque explota, su animación termina con normalidad.
-- [ ] Al reiniciar la partida desde un overlay no queda ninguna explosión en pantalla.
-- [ ] Al romper un bloque no se reproduce ningún sonido.
+- [x] Abrir `index.html` desde la raíz del repositorio carga el juego sin errores en la consola.
+- [x] Al romper un bloque se ve en su lugar una animación de 4 cuadros del color de ese bloque.
+- [x] La explosión ocupa exactamente el rectángulo del bloque roto (72×24).
+- [x] La explosión desaparece por completo unos 150 ms después del golpe.
+- [x] Varias explosiones pueden reproducirse a la vez sin interferir entre sí.
+- [x] La pelota atraviesa la zona de un bloque que está explotando sin rebotar en ella.
+- [x] Romper un bloque sigue sumando exactamente 10 puntos.
+- [x] Al romper el último bloque la pelota se queda quieta y visible hasta que termina su explosión.
+- [x] El overlay "¡Ganaste!" aparece solo después de que termina la última explosión.
+- [x] Espacio y clic no hacen nada mientras se espera el overlay de victoria.
+- [x] Si se pierde una vida mientras un bloque explota, su animación termina con normalidad.
+- [x] Al reiniciar la partida desde un overlay no queda ninguna explosión en pantalla.
+- [x] Al romper un bloque no se reproduce ningún sonido.
 
 ---
 
