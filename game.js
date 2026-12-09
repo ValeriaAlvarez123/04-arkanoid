@@ -30,7 +30,7 @@ const EXPLOSION_FRAME_MS = EXPLOSION_DURATION / 4;   // 37,5 ms por cuadro
 
 // Estado del juego
 const state = {
-  phase: 'serve',                 // 'serve' | 'playing' | 'gameover' | 'won'
+  phase: 'serve',                 // 'serve' | 'playing' | 'clearing' | 'gameover' | 'won'
   score: 0,
   lives: START_LIVES,
   paddle: { x: 340, y: PADDLE_Y, w: PADDLE_W, h: PADDLE_H },
@@ -143,7 +143,8 @@ function resetGame() {
   stickBallToPaddle();
 }
 
-// Espacio o clic: lanza la pelota en 'serve' y reinicia la partida desde un overlay
+// Espacio o clic: lanza la pelota en 'serve' y reinicia la partida desde un overlay.
+// En 'playing' y 'clearing' no hace nada.
 function handleAction() {
   if ( state.phase === 'serve' ) {
     launchBall();
@@ -165,7 +166,7 @@ function collideBallBricks() {
     state.score += POINTS_PER_BRICK;
 
     if ( state.bricks.every( ( other ) => !other.alive ) ) {
-      state.phase = 'won';
+      state.phase = 'clearing';   // se pasa a 'won' cuando termine la última explosión
       return;
     }
 
@@ -211,13 +212,27 @@ function collideBallPaddle() {
   b.y = p.y - b.size;
 }
 
+// Avanza las explosiones en curso y elimina las terminadas (se llama en todas las fases)
+function updateExplosions( dt ) {
+  for ( const ex of state.explosions ) {
+    ex.elapsed += dt * 1000;
+  }
+  state.explosions = state.explosions.filter( ( ex ) => ex.elapsed < EXPLOSION_DURATION );
+}
+
 function update( dt ) {
   updatePaddle( dt );
+  updateExplosions( dt );
 
   if ( state.phase === 'serve' ) {
     stickBallToPaddle();
   } else if ( state.phase === 'playing' ) {
     updateBall( dt );
+  } else if ( state.phase === 'clearing' ) {
+    // La pelota queda congelada; se espera a que termine la última explosión
+    if ( state.explosions.length === 0 ) {
+      state.phase = 'won';
+    }
   }
 }
 
@@ -225,6 +240,13 @@ function drawBricks() {
   for ( const b of state.bricks ) {
     if ( !b.alive ) continue;
     drawSprite( ctx, 'block_' + b.color, b.x, b.y, b.w, b.h );
+  }
+}
+
+function drawExplosions() {
+  for ( const ex of state.explosions ) {
+    const frame = Math.min( 3, Math.floor( ex.elapsed / EXPLOSION_FRAME_MS ) );
+    drawFrame( ctx, EXPLOSION_FRAMES[ ex.color ][ frame ], ex.x, ex.y, ex.w, ex.h );
   }
 }
 
@@ -272,6 +294,7 @@ function draw() {
 
   drawHud();
   drawBricks();
+  drawExplosions();
   drawPaddle();
   drawBall();
 
