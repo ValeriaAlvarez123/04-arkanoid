@@ -1,6 +1,6 @@
 # SPEC 03 — Sonidos y niveles
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01, SPEC 02
 > **Fecha:** 2026-12-09
 > **Objetivo:** Añadir efectos de sonido con silencio persistente (tecla M) y una progresión de 3 niveles con muros distintos, velocidad creciente y bloques `gray` de 2 golpes.
@@ -131,33 +131,33 @@ Convenciones:
 
 Sonidos:
 
-- [ ] Abrir `index.html` desde la raíz del repositorio carga el juego sin errores en la consola.
-- [ ] Al rebotar en la paleta suena `ball-bounce.mp3`.
-- [ ] Al rebotar en las paredes izquierda, derecha y superior suena `ball-bounce.mp3`.
-- [ ] Al romper un bloque suena `break-sound.mp3`.
-- [ ] Al golpear un bloque `gray` sin romperlo suena `ball-bounce.mp3` y no suena `break-sound.mp3`.
-- [ ] Si se rompen dos bloques muy seguidos, el segundo sonido no corta al primero.
-- [ ] Si se renombra un archivo de sonido, el juego sigue funcionando sin errores en la consola.
-- [ ] Pulsar M silencia todos los sonidos y en el HUD aparece "M: sonido off".
-- [ ] Volver a pulsar M reactiva el sonido y el indicador desaparece.
-- [ ] Al recargar la página se conserva la preferencia de silencio.
-- [ ] M funciona en cualquier fase, también en los overlays.
+- [x] Abrir `index.html` desde la raíz del repositorio carga el juego sin errores en la consola.
+- [x] Al rebotar en la paleta suena `ball-bounce.mp3`.
+- [x] Al rebotar en las paredes izquierda, derecha y superior suena `ball-bounce.mp3`.
+- [x] Al romper un bloque suena `break-sound.mp3`.
+- [x] Al golpear un bloque `gray` sin romperlo suena `ball-bounce.mp3` y no suena `break-sound.mp3`.
+- [x] Si se rompen dos bloques muy seguidos, el segundo sonido no corta al primero.
+- [x] Si se renombra un archivo de sonido, el juego sigue funcionando sin errores en la consola.
+- [x] Pulsar M silencia todos los sonidos y en el HUD aparece "M: sonido off".
+- [x] Volver a pulsar M reactiva el sonido y el indicador desaparece.
+- [x] Al recargar la página se conserva la preferencia de silencio.
+- [x] M funciona en cualquier fase, también en los overlays.
 
 Niveles:
 
-- [ ] El HUD muestra "Nivel N" centrado y el número se actualiza al cambiar de nivel.
-- [ ] El nivel 1 tiene 60 bloques en 6 filas de colores, igual que en SPEC 01.
-- [ ] Los niveles 2 y 3 muestran muros distintos al del nivel 1 y entre sí, e incluyen bloques `gray`.
-- [ ] La pelota va a 360 px/s en el nivel 1, a 420 en el 2 y a 480 en el 3.
-- [ ] Un bloque `gray` sigue en pie tras el primer golpe y se dibuja más oscuro.
-- [ ] Un bloque `gray` se rompe al segundo golpe, explota y suma exactamente 20 puntos.
-- [ ] El resto de bloques sigue rompiéndose al primer golpe y sumando 10 puntos.
-- [ ] Al completar los niveles 1 y 2 aparece "Nivel N completado" solo después de que termina la última explosión.
-- [ ] Desde ese overlay, Espacio o clic cargan el siguiente nivel con la pelota pegada a la paleta.
-- [ ] Al pasar de nivel se conservan el puntaje y las vidas.
-- [ ] Al completar el nivel 3 aparece "¡Ganaste!" con el puntaje final.
-- [ ] Reiniciar desde "¡Ganaste!" o desde "Game Over" vuelve al nivel 1 con 0 puntos, 3 vidas y el muro del nivel 1.
-- [ ] Espacio y clic no hacen nada durante `'clearing'`.
+- [x] El HUD muestra "Nivel N" centrado y el número se actualiza al cambiar de nivel.
+- [x] El nivel 1 tiene 60 bloques en 6 filas de colores, igual que en SPEC 01.
+- [x] Los niveles 2 y 3 muestran muros distintos al del nivel 1 y entre sí, e incluyen bloques `gray`.
+- [x] La pelota va a 360 px/s en el nivel 1, a 420 en el 2 y a 480 en el 3.
+- [x] Un bloque `gray` sigue en pie tras el primer golpe y se dibuja más oscuro.
+- [x] Un bloque `gray` se rompe al segundo golpe, explota y suma exactamente 20 puntos.
+- [x] El resto de bloques sigue rompiéndose al primer golpe y sumando 10 puntos.
+- [x] Al completar los niveles 1 y 2 aparece "Nivel N completado" solo después de que termina la última explosión.
+- [x] Desde ese overlay, Espacio o clic cargan el siguiente nivel con la pelota pegada a la paleta.
+- [x] Al pasar de nivel se conservan el puntaje y las vidas.
+- [x] Al completar el nivel 3 aparece "¡Ganaste!" con el puntaje final.
+- [x] Reiniciar desde "¡Ganaste!" o desde "Game Over" vuelve al nivel 1 con 0 puntos, 3 vidas y el muro del nivel 1.
+- [x] Espacio y clic no hacen nada durante `'clearing'`.
 
 ---
 
