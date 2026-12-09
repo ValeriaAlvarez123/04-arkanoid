@@ -10,7 +10,44 @@ const BRICK_H = 24;
 const BRICK_GAP = 4;
 const BRICK_OFFSET_X = 22;        // (800 - (10*72 + 9*4)) / 2
 const BRICK_OFFSET_Y = 60;
-const ROW_COLORS = [ 'red', 'yellow', 'cyan', 'magenta', 'hotpink', 'green' ];
+
+const GRAY_HITS = 2;
+const POINTS_PER_GRAY = 20;            // el resto de bloques sigue dando POINTS_PER_BRICK (10)
+const GRAY_DAMAGED_ALPHA = 0.35;       // capa negra sobre el sprite tras el primer golpe
+
+// Carácter de la matriz → color del bloque; '.' = hueco
+const BRICK_CHARS = {
+  r: 'red', y: 'yellow', c: 'cyan', m: 'magenta',
+  p: 'hotpink', g: 'green', x: 'gray',
+};
+
+// Cada nivel: hasta BRICK_ROWS filas de BRICK_COLS caracteres
+const LEVELS = [
+  { ballSpeed: 360, rows: [
+    'rrrrrrrrrr',
+    'yyyyyyyyyy',
+    'cccccccccc',
+    'mmmmmmmmmm',
+    'pppppppppp',
+    'gggggggggg',
+  ] },
+  { ballSpeed: 420, rows: [
+    '....xx....',
+    '...rrrr...',
+    '..yyyyyy..',
+    '.cccccccc.',
+    'mmmmmmmmmm',
+    'pppppppppp',
+  ] },
+  { ballSpeed: 480, rows: [
+    'xxrrrrrrxx',
+    'rryyyyyyrr',
+    'cccxxxxccc',
+    'mmmmmmmmmm',
+    'pp..pp..pp',
+    'gggggggggg',
+  ] },
+];
 
 const PADDLE_W = 120;
 const PADDLE_H = 16;
@@ -18,7 +55,6 @@ const PADDLE_Y = 560;
 const PADDLE_SPEED = 480;         // px/s con teclado
 
 const BALL_SIZE = 12;
-const BALL_SPEED = 360;           // px/s, constante toda la partida
 const MAX_BOUNCE_ANGLE = Math.PI / 3; // 60° respecto a la vertical en el borde de la paleta
 
 const START_LIVES = 3;
@@ -36,12 +72,13 @@ const MUTED_KEY = 'arkanoid:muted';    // valor guardado: 'true' | 'false'
 
 // Estado del juego
 const state = {
-  phase: 'serve',                 // 'serve' | 'playing' | 'clearing' | 'gameover' | 'won'
+  phase: 'serve',                 // 'serve' | 'playing' | 'clearing' | 'levelclear' | 'gameover' | 'won'
+  level: 1,                       // 1..LEVELS.length
   score: 0,
   lives: START_LIVES,
   paddle: { x: 340, y: PADDLE_Y, w: PADDLE_W, h: PADDLE_H },
   ball: { x: 0, y: 0, vx: 0, vy: 0, size: BALL_SIZE },
-  bricks: [],
+  bricks: [],                     // { x, y, w, h, color, alive, hits }
   input: { left: false, right: false, mouseX: null },
   explosions: [],                 // { x, y, w, h, color, elapsed }
   muted: false,                   // se inicializa desde localStorage al arrancar
@@ -84,17 +121,23 @@ function toggleMute() {
   }
 }
 
+// Construye el muro del nivel actual a partir de su matriz.
+// Se ignoran los '.', los caracteres desconocidos y lo que exceda BRICK_ROWS × BRICK_COLS.
 function createBricks() {
+  const rows = LEVELS[ state.level - 1 ].rows;
   const bricks = [];
-  for ( let row = 0; row < BRICK_ROWS; row++ ) {
-    for ( let col = 0; col < BRICK_COLS; col++ ) {
+  for ( let row = 0; row < Math.min( rows.length, BRICK_ROWS ); row++ ) {
+    for ( let col = 0; col < Math.min( rows[ row ].length, BRICK_COLS ); col++ ) {
+      const color = BRICK_CHARS[ rows[ row ][ col ] ];
+      if ( !color ) continue;
       bricks.push( {
         x: BRICK_OFFSET_X + col * ( BRICK_W + BRICK_GAP ),
         y: BRICK_OFFSET_Y + row * ( BRICK_H + BRICK_GAP ),
         w: BRICK_W,
         h: BRICK_H,
-        color: ROW_COLORS[ row ],
+        color,
         alive: true,
+        hits: color === 'gray' ? GRAY_HITS : 1,
       } );
     }
   }
@@ -128,10 +171,15 @@ function stickBallToPaddle() {
   b.vy = 0;
 }
 
+// Velocidad de la pelota en px/s, fija dentro de cada nivel
+function currentBallSpeed() {
+  return LEVELS[ state.level - 1 ].ballSpeed;
+}
+
 function launchBall() {
   if ( state.phase !== 'serve' ) return;
   state.ball.vx = 0;
-  state.ball.vy = -BALL_SPEED;
+  state.ball.vy = -currentBallSpeed();
   state.phase = 'playing';
 }
 
@@ -176,20 +224,28 @@ function loseLife() {
   stickBallToPaddle();
 }
 
-function resetGame() {
-  state.score = 0;
-  state.lives = START_LIVES;
+// Carga el nivel n conservando puntaje y vidas
+function loadLevel( n ) {
+  state.level = n;
   state.bricks = createBricks();
   state.explosions = [];
   state.phase = 'serve';
   stickBallToPaddle();
 }
 
-// Espacio o clic: lanza la pelota en 'serve' y reinicia la partida desde un overlay.
-// En 'playing' y 'clearing' no hace nada.
+function resetGame() {
+  state.score = 0;
+  state.lives = START_LIVES;
+  loadLevel( 1 );
+}
+
+// Espacio o clic: lanza la pelota en 'serve', pasa al siguiente nivel en 'levelclear'
+// y reinicia la partida desde 'gameover' o 'won'. En 'playing' y 'clearing' no hace nada.
 function handleAction() {
   if ( state.phase === 'serve' ) {
     launchBall();
+  } else if ( state.phase === 'levelclear' ) {
+    loadLevel( state.level + 1 );
   } else if ( state.phase === 'gameover' || state.phase === 'won' ) {
     resetGame();
   }
@@ -203,14 +259,20 @@ function collideBallBricks() {
     if ( b.x + b.size <= br.x || b.x >= br.x + br.w ) continue;
     if ( b.y + b.size <= br.y || b.y >= br.y + br.h ) continue;
 
-    br.alive = false;
-    state.explosions.push( { x: br.x, y: br.y, w: br.w, h: br.h, color: br.color, elapsed: 0 } );
-    state.score += POINTS_PER_BRICK;
-    playSound( 'break' );
+    br.hits -= 1;
+    if ( br.hits <= 0 ) {
+      br.alive = false;
+      state.explosions.push( { x: br.x, y: br.y, w: br.w, h: br.h, color: br.color, elapsed: 0 } );
+      state.score += br.color === 'gray' ? POINTS_PER_GRAY : POINTS_PER_BRICK;
+      playSound( 'break' );
 
-    if ( state.bricks.every( ( other ) => !other.alive ) ) {
-      state.phase = 'clearing';   // se pasa a 'won' cuando termine la última explosión
-      return;
+      if ( state.bricks.every( ( other ) => !other.alive ) ) {
+        state.phase = 'clearing';   // se pasa a 'levelclear' o 'won' cuando termine la última explosión
+        return;
+      }
+    } else {
+      // Bloque gray dañado pero en pie: rebota sin sumar puntos
+      playSound( 'bounce' );
     }
 
     // Rebota en el eje con menor solapamiento (lateral u horizontal)
@@ -250,8 +312,9 @@ function collideBallPaddle() {
   const hit = ( ( b.x + b.size / 2 ) - ( p.x + p.w / 2 ) ) / ( p.w / 2 );
   const angle = Math.max( -1, Math.min( 1, hit ) ) * MAX_BOUNCE_ANGLE;
 
-  b.vx = BALL_SPEED * Math.sin( angle );
-  b.vy = -BALL_SPEED * Math.cos( angle );
+  const speed = currentBallSpeed();
+  b.vx = speed * Math.sin( angle );
+  b.vy = -speed * Math.cos( angle );
   b.y = p.y - b.size;
   playSound( 'bounce' );
 }
@@ -275,7 +338,7 @@ function update( dt ) {
   } else if ( state.phase === 'clearing' ) {
     // La pelota queda congelada; se espera a que termine la última explosión
     if ( state.explosions.length === 0 ) {
-      state.phase = 'won';
+      state.phase = state.level < LEVELS.length ? 'levelclear' : 'won';
     }
   }
 }
@@ -284,6 +347,10 @@ function drawBricks() {
   for ( const b of state.bricks ) {
     if ( !b.alive ) continue;
     drawSprite( ctx, 'block_' + b.color, b.x, b.y, b.w, b.h );
+    if ( b.color === 'gray' && b.hits === 1 ) {
+      ctx.fillStyle = 'rgba(0, 0, 0, ' + GRAY_DAMAGED_ALPHA + ')';
+      ctx.fillRect( b.x, b.y, b.w, b.h );
+    }
   }
 }
 
@@ -319,6 +386,9 @@ function drawHud() {
   ctx.textAlign = 'left';
   ctx.fillText( 'Puntos: ' + state.score, 16, HUD_H / 2 );
 
+  ctx.textAlign = 'center';
+  ctx.fillText( 'Nivel ' + state.level, CANVAS_W / 2, HUD_H / 2 );
+
   // Vidas como pelotitas, alineadas a la derecha
   const size = 16;
   const gap = 6;
@@ -349,14 +419,21 @@ function draw() {
   drawPaddle();
   drawBall();
 
+  const restartHint = 'Pulsa Espacio o haz clic para jugar de nuevo';
   if ( state.phase === 'gameover' ) {
-    drawOverlay( 'Game Over' );
+    drawOverlay( 'Game Over', 'Puntaje final: ' + state.score, restartHint );
   } else if ( state.phase === 'won' ) {
-    drawOverlay( '¡Ganaste!' );
+    drawOverlay( '¡Ganaste!', 'Puntaje final: ' + state.score, restartHint );
+  } else if ( state.phase === 'levelclear' ) {
+    drawOverlay(
+      'Nivel ' + state.level + ' completado',
+      'Puntaje: ' + state.score,
+      'Pulsa Espacio o haz clic para continuar'
+    );
   }
 }
 
-function drawOverlay( title ) {
+function drawOverlay( title, scoreText, hint ) {
   ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
   ctx.fillRect( 0, 0, CANVAS_W, CANVAS_H );
 
@@ -368,10 +445,10 @@ function drawOverlay( title ) {
   ctx.fillText( title, CANVAS_W / 2, CANVAS_H / 2 - 50 );
 
   ctx.font = '24px monospace';
-  ctx.fillText( 'Puntaje final: ' + state.score, CANVAS_W / 2, CANVAS_H / 2 + 10 );
+  ctx.fillText( scoreText, CANVAS_W / 2, CANVAS_H / 2 + 10 );
 
   ctx.font = '18px monospace';
-  ctx.fillText( 'Pulsa Espacio o haz clic para jugar de nuevo', CANVAS_W / 2, CANVAS_H / 2 + 60 );
+  ctx.fillText( hint, CANVAS_W / 2, CANVAS_H / 2 + 60 );
 }
 
 // Entrada
