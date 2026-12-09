@@ -28,6 +28,12 @@ const MAX_DT = 1 / 30;            // límite del delta por fotograma (evita el e
 
 const EXPLOSION_FRAME_MS = EXPLOSION_DURATION / 4;   // 37,5 ms por cuadro
 
+const SOUND_FILES = {
+  bounce: 'assets/sounds/ball-bounce.mp3',
+  break: 'assets/sounds/break-sound.mp3',
+};
+const MUTED_KEY = 'arkanoid:muted';    // valor guardado: 'true' | 'false'
+
 // Estado del juego
 const state = {
   phase: 'serve',                 // 'serve' | 'playing' | 'clearing' | 'gameover' | 'won'
@@ -38,12 +44,45 @@ const state = {
   bricks: [],
   input: { left: false, right: false, mouseX: null },
   explosions: [],                 // { x, y, w, h, color, elapsed }
+  muted: false,                   // se inicializa desde localStorage al arrancar
 };
 
 const canvas = document.getElementById( 'game' );
 const ctx = canvas.getContext( '2d' );
 
 let lastTime = null;
+
+// Un Audio por archivo; cada reproducción usa un clon para que los sonidos se puedan solapar
+const sounds = {};
+for ( const name in SOUND_FILES ) {
+  sounds[ name ] = new Audio( SOUND_FILES[ name ] );
+}
+
+function playSound( name ) {
+  if ( state.muted ) return;
+  const base = sounds[ name ];
+  if ( !base ) return;
+  // Si el navegador bloquea el audio o el archivo no existe, se ignora y el juego sigue sin sonido
+  base.cloneNode().play().catch( () => {} );
+}
+
+// Si localStorage no está disponible, el sonido empieza activo y la preferencia no se guarda
+function loadMuted() {
+  try {
+    return localStorage.getItem( MUTED_KEY ) === 'true';
+  } catch ( e ) {
+    return false;
+  }
+}
+
+function toggleMute() {
+  state.muted = !state.muted;
+  try {
+    localStorage.setItem( MUTED_KEY, String( state.muted ) );
+  } catch ( e ) {
+    // Sin persistencia: el cambio solo dura hasta recargar la página
+  }
+}
 
 function createBricks() {
   const bricks = [];
@@ -106,13 +145,16 @@ function updateBall( dt ) {
   if ( b.x < 0 ) {
     b.x = 0;
     b.vx = Math.abs( b.vx );
+    playSound( 'bounce' );
   } else if ( b.x + b.size > CANVAS_W ) {
     b.x = CANVAS_W - b.size;
     b.vx = -Math.abs( b.vx );
+    playSound( 'bounce' );
   }
   if ( b.y < HUD_H ) {
     b.y = HUD_H;
     b.vy = Math.abs( b.vy );
+    playSound( 'bounce' );
   }
 
   collideBallBricks();
@@ -164,6 +206,7 @@ function collideBallBricks() {
     br.alive = false;
     state.explosions.push( { x: br.x, y: br.y, w: br.w, h: br.h, color: br.color, elapsed: 0 } );
     state.score += POINTS_PER_BRICK;
+    playSound( 'break' );
 
     if ( state.bricks.every( ( other ) => !other.alive ) ) {
       state.phase = 'clearing';   // se pasa a 'won' cuando termine la última explosión
@@ -210,6 +253,7 @@ function collideBallPaddle() {
   b.vx = BALL_SPEED * Math.sin( angle );
   b.vy = -BALL_SPEED * Math.cos( angle );
   b.y = p.y - b.size;
+  playSound( 'bounce' );
 }
 
 // Avanza las explosiones en curso y elimina las terminadas (se llama en todas las fases)
@@ -286,6 +330,13 @@ function drawHud() {
 
   ctx.textAlign = 'right';
   ctx.fillText( 'Vidas:', iconsX - 10, HUD_H / 2 );
+
+  if ( state.muted ) {
+    const livesLabelW = ctx.measureText( 'Vidas:' ).width;
+    ctx.fillStyle = '#aaa';
+    ctx.font = '16px monospace';
+    ctx.fillText( 'M: sonido off', iconsX - 10 - livesLabelW - 20, HUD_H / 2 );
+  }
 }
 
 function draw() {
@@ -342,6 +393,10 @@ window.addEventListener( 'keydown', ( e ) => {
     if ( !e.repeat ) handleAction();
     return;
   }
+  if ( e.code === 'KeyM' ) {
+    if ( !e.repeat ) toggleMute();
+    return;
+  }
   if ( setKey( e.code, true ) ) e.preventDefault();
 } );
 
@@ -358,6 +413,7 @@ canvas.addEventListener( 'mousedown', () => {
   handleAction();
 } );
 
+state.muted = loadMuted();
 state.bricks = createBricks();
 stickBallToPaddle();
 
