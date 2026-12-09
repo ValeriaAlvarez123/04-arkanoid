@@ -26,6 +26,8 @@ const POINTS_PER_BRICK = 10;
 
 const MAX_DT = 1 / 30;            // límite del delta por fotograma (evita el efecto túnel)
 
+const EXPLOSION_FRAME_MS = EXPLOSION_DURATION / 4;   // 37,5 ms por cuadro
+
 // Estado del juego
 const state = {
   phase: 'serve',                 // 'serve' | 'playing' | 'gameover' | 'won'
@@ -35,6 +37,7 @@ const state = {
   ball: { x: 0, y: 0, vx: 0, vy: 0, size: BALL_SIZE },
   bricks: [],
   input: { left: false, right: false, mouseX: null },
+  explosions: [],                 // { x, y, w, h, color, elapsed }
 };
 
 const canvas = document.getElementById( 'game' );
@@ -135,6 +138,7 @@ function resetGame() {
   state.score = 0;
   state.lives = START_LIVES;
   state.bricks = createBricks();
+  state.explosions = [];
   state.phase = 'serve';
   stickBallToPaddle();
 }
@@ -157,6 +161,7 @@ function collideBallBricks() {
     if ( b.y + b.size <= br.y || b.y >= br.y + br.h ) continue;
 
     br.alive = false;
+    state.explosions.push( { x: br.x, y: br.y, w: br.w, h: br.h, color: br.color, elapsed: 0 } );
     state.score += POINTS_PER_BRICK;
 
     if ( state.bricks.every( ( other ) => !other.alive ) ) {
