@@ -578,12 +578,11 @@ function drawHud() {
   ctx.textAlign = 'right';
   ctx.fillText( 'Vidas:', iconsX - 10, HUD_H / 2 );
 
-  if ( state.muted ) {
-    const livesLabelW = ctx.measureText( 'Vidas:' ).width;
-    ctx.fillStyle = '#aaa';
-    ctx.font = '16px monospace';
-    ctx.fillText( 'M: sonido off', iconsX - 10 - livesLabelW - 20, HUD_H / 2 );
-  }
+  // Pista de la tecla M siempre visible; cambia según el estado de silencio
+  const livesLabelW = ctx.measureText( 'Vidas:' ).width;
+  ctx.fillStyle = '#aaa';
+  ctx.font = '16px monospace';
+  ctx.fillText( state.muted ? 'M: sonido off' : 'M: silenciar', iconsX - 10 - livesLabelW - 20, HUD_H / 2 );
 }
 
 function draw() {
@@ -648,7 +647,7 @@ function drawPauseMenu() {
   // Textos de ayuda debajo de la última fila de botones de nivel
   const rows = Math.ceil( LEVELS.length / LEVEL_BTNS_PER_ROW );
   const hintY = LEVEL_BTNS_Y + rows * ( BTN_H + BTN_GAP ) + 30;
-  ctx.fillText( 'P / Esc / Espacio: continuar   ·   1-' + LEVELS.length + ': elegir nivel', CANVAS_W / 2, hintY );
+  ctx.fillText( 'P / Esc / Espacio: continuar   ·   1-' + LEVELS.length + ': elegir nivel   ·   M: sonido', CANVAS_W / 2, hintY );
   ctx.fillText( 'Nivel actual en verde · se conservan puntos y vidas', CANVAS_W / 2, hintY + 28 );
 }
 
