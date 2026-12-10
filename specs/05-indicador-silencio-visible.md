@@ -1,6 +1,6 @@
 # SPEC 05 — Indicador de silencio visible
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
 > **Depende de:** SPEC 03, SPEC 04
 > **Fecha:** 2026-12-10
 > **Objetivo:** Mostrar siempre en pantalla que la tecla M silencia el juego, para que un jugador novato la descubra.
