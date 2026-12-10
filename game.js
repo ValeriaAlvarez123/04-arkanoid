@@ -47,6 +47,30 @@ const LEVELS = [
     'pp..pp..pp',
     'gggggggggg',
   ] },
+  { ballSpeed: 540, rows: [   // 4: corazón
+    '.rrr..rrr.',
+    'rrrrrrrrrr',
+    'rrrrrrrrrr',
+    '.pppppppp.',
+    '..pppppp..',
+    '....xx....',
+  ] },
+  { ballSpeed: 600, rows: [   // 5: carita sonriente
+    '..yyyyyy..',
+    '.yxyyyyxy.',
+    'yyyyyyyyyy',
+    'yxyyyyyyxy',
+    '.yxxxxxxy.',
+    '..yyyyyy..',
+  ] },
+  { ballSpeed: 660, rows: [   // 6: diamante
+    'x...gg...x',
+    '...gccg...',
+    '..gcmmcg..',
+    '..gcmmcg..',
+    '...gccg...',
+    'x...gg...x',
+  ] },
 ];
 
 const PADDLE_W = 120;
@@ -70,12 +94,24 @@ const SOUND_FILES = {
 };
 const MUTED_KEY = 'arkanoid:muted';    // valor guardado: 'true' | 'false'
 
+// Power-ups: cápsulas que suelta un bloque al romperse y dan puntos al atraparlas
+const POWERUP_DROP_CHANCE = 0.15;
+const POWERUP_W = 40;
+const POWERUP_H = 18;
+const POWERUP_TYPES = [                // weight: peso relativo al sortear el tipo (suman 100)
+  { points: 25,  color: '#3c3', speed: 150, weight: 60 },
+  { points: 50,  color: '#3cc', speed: 200, weight: 30 },
+  { points: 100, color: '#fc3', speed: 250, weight: 10 },
+];
+
 // Menú de pausa: botones dibujados en el canvas
 const PAUSE_PHASES = [ 'serve', 'playing', 'clearing' ];   // fases en las que se puede pausar
 const BTN_W = 200;
 const BTN_H = 44;
 const BTN_GAP = 16;
 const LEVEL_BTN_W = 120;
+const LEVEL_BTNS_PER_ROW = 3;
+const LEVEL_BTNS_Y = 350;              // y de la primera fila de botones de nivel
 
 // Estado del juego
 const state = {
@@ -88,6 +124,7 @@ const state = {
   bricks: [],                     // { x, y, w, h, color, alive, hits }
   input: { left: false, right: false, mouseX: null },
   explosions: [],                 // { x, y, w, h, color, elapsed }
+  powerups: [],                   // { x, y, w, h, points, color, vy }
   muted: false,                   // se inicializa desde localStorage al arrancar
   paused: false,                  // congela el juego y muestra el menú de pausa
   hoverButton: null,              // id del botón bajo el cursor en el menú de pausa
@@ -279,6 +316,7 @@ function collideBallBricks() {
         state.phase = 'clearing';   // se pasa a 'levelclear' o 'won' cuando termine la última explosión
         return;
       }
+      maybeDropPowerup( br );
     } else {
       // Bloque gray dañado pero en pie: rebota sin sumar puntos
       playSound( 'bounce' );
@@ -328,6 +366,40 @@ function collideBallPaddle() {
   playSound( 'bounce' );
 }
 
+// Elige un tipo de POWERUP_TYPES según su peso
+function pickPowerupType() {
+  const total = POWERUP_TYPES.reduce( ( sum, t ) => sum + t.weight, 0 );
+  let r = Math.random() * total;
+  for ( const t of POWERUP_TYPES ) {
+    r -= t.weight;
+    if ( r < 0 ) return t;
+  }
+  return POWERUP_TYPES[ POWERUP_TYPES.length - 1 ];
+}
+
+// Con probabilidad POWERUP_DROP_CHANCE, el bloque roto suelta un power-up centrado sobre él
+function maybeDropPowerup( br ) {
+  if ( Math.random() >= POWERUP_DROP_CHANCE ) return;
+  const type = pickPowerupType();
+  state.powerups.push( {
+    x: br.x + ( br.w - POWERUP_W ) / 2,
+    y: br.y + ( br.h - POWERUP_H ) / 2,
+    w: POWERUP_W,
+    h: POWERUP_H,
+    points: type.points,
+    color: type.color,
+    vy: type.speed,
+  } );
+}
+
+// Mueve los power-ups hacia abajo y borra los que salen por el borde inferior (solo en 'playing')
+function updatePowerups( dt ) {
+  for ( const pu of state.powerups ) {
+    pu.y += pu.vy * dt;
+  }
+  state.powerups = state.powerups.filter( ( pu ) => pu.y <= CANVAS_H );
+}
+
 // Avanza las explosiones en curso y elimina las terminadas (se llama en todas las fases)
 function updateExplosions( dt ) {
   for ( const ex of state.explosions ) {
@@ -364,16 +436,18 @@ function pauseButtons() {
     { id: 'resume', label: 'Continuar', x: cx - BTN_W / 2, y: 230, w: BTN_W, h: BTN_H },
   ];
 
-  const n = LEVELS.length;
-  const rowW = n * LEVEL_BTN_W + ( n - 1 ) * BTN_GAP;
-  const startX = cx - rowW / 2;
-  for ( let i = 0; i < n; i++ ) {
+  // Botones de nivel en filas de LEVEL_BTNS_PER_ROW: niveles 1–3 arriba y 4–6 abajo
+  for ( let i = 0; i < LEVELS.length; i++ ) {
+    const row = Math.floor( i / LEVEL_BTNS_PER_ROW );
+    const col = i % LEVEL_BTNS_PER_ROW;
+    const inRow = Math.min( LEVEL_BTNS_PER_ROW, LEVELS.length - row * LEVEL_BTNS_PER_ROW );
+    const rowW = inRow * LEVEL_BTN_W + ( inRow - 1 ) * BTN_GAP;
     buttons.push( {
       id: 'level-' + ( i + 1 ),
       level: i + 1,
       label: 'Nivel ' + ( i + 1 ),
-      x: startX + i * ( LEVEL_BTN_W + BTN_GAP ),
-      y: 360,
+      x: cx - rowW / 2 + col * ( LEVEL_BTN_W + BTN_GAP ),
+      y: LEVEL_BTNS_Y + row * ( BTN_H + BTN_GAP ),
       w: LEVEL_BTN_W,
       h: BTN_H,
     } );
@@ -402,6 +476,7 @@ function update( dt ) {
     stickBallToPaddle();
   } else if ( state.phase === 'playing' ) {
     updateBall( dt );
+    updatePowerups( dt );
   } else if ( state.phase === 'clearing' ) {
     // La pelota queda congelada; se espera a que termine la última explosión
     if ( state.explosions.length === 0 ) {
@@ -425,6 +500,28 @@ function drawExplosions() {
   for ( const ex of state.explosions ) {
     const frame = Math.min( 3, Math.floor( ex.elapsed / EXPLOSION_FRAME_MS ) );
     drawFrame( ctx, EXPLOSION_FRAMES[ ex.color ][ frame ], ex.x, ex.y, ex.w, ex.h );
+  }
+}
+
+// Cápsula (rectángulo redondeado) del color del tipo con su valor escrito
+function drawPowerups() {
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 13px monospace';
+  for ( const pu of state.powerups ) {
+    const r = pu.h / 2;
+    ctx.fillStyle = pu.color;
+    ctx.beginPath();
+    ctx.moveTo( pu.x + r, pu.y );
+    ctx.arcTo( pu.x + pu.w, pu.y, pu.x + pu.w, pu.y + pu.h, r );
+    ctx.arcTo( pu.x + pu.w, pu.y + pu.h, pu.x, pu.y + pu.h, r );
+    ctx.arcTo( pu.x, pu.y + pu.h, pu.x, pu.y, r );
+    ctx.arcTo( pu.x, pu.y, pu.x + pu.w, pu.y, r );
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#000';
+    ctx.fillText( '+' + pu.points, pu.x + pu.w / 2, pu.y + pu.h / 2 + 1 );
   }
 }
 
@@ -483,6 +580,7 @@ function draw() {
   drawHud();
   drawBricks();
   drawExplosions();
+  drawPowerups();
   drawPaddle();
   drawBall();
 
@@ -515,7 +613,7 @@ function drawPauseMenu() {
 
   ctx.fillStyle = '#ccc';
   ctx.font = '20px monospace';
-  ctx.fillText( 'Cambiar de nivel:', CANVAS_W / 2, 330 );
+  ctx.fillText( 'Cambiar de nivel:', CANVAS_W / 2, LEVEL_BTNS_Y - 26 );
 
   for ( const b of pauseButtons() ) {
     const hover = state.hoverButton === b.id;
@@ -534,8 +632,11 @@ function drawPauseMenu() {
 
   ctx.fillStyle = '#aaa';
   ctx.font = '16px monospace';
-  ctx.fillText( 'P / Esc / Espacio: continuar   ·   1-' + LEVELS.length + ': elegir nivel', CANVAS_W / 2, 460 );
-  ctx.fillText( 'Nivel actual en verde · se conservan puntos y vidas', CANVAS_W / 2, 488 );
+  // Textos de ayuda debajo de la última fila de botones de nivel
+  const rows = Math.ceil( LEVELS.length / LEVEL_BTNS_PER_ROW );
+  const hintY = LEVEL_BTNS_Y + rows * ( BTN_H + BTN_GAP ) + 30;
+  ctx.fillText( 'P / Esc / Espacio: continuar   ·   1-' + LEVELS.length + ': elegir nivel', CANVAS_W / 2, hintY );
+  ctx.fillText( 'Nivel actual en verde · se conservan puntos y vidas', CANVAS_W / 2, hintY + 28 );
 }
 
 function drawOverlay( title, scoreText, hint ) {
