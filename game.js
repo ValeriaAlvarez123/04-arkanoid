@@ -70,6 +70,13 @@ const SOUND_FILES = {
 };
 const MUTED_KEY = 'arkanoid:muted';    // valor guardado: 'true' | 'false'
 
+// Menú de pausa: botones dibujados en el canvas
+const PAUSE_PHASES = [ 'serve', 'playing', 'clearing' ];   // fases en las que se puede pausar
+const BTN_W = 200;
+const BTN_H = 44;
+const BTN_GAP = 16;
+const LEVEL_BTN_W = 120;
+
 // Estado del juego
 const state = {
   phase: 'serve',                 // 'serve' | 'playing' | 'clearing' | 'levelclear' | 'gameover' | 'won'
@@ -82,6 +89,8 @@ const state = {
   input: { left: false, right: false, mouseX: null },
   explosions: [],                 // { x, y, w, h, color, elapsed }
   muted: false,                   // se inicializa desde localStorage al arrancar
+  paused: false,                  // congela el juego y muestra el menú de pausa
+  hoverButton: null,              // id del botón bajo el cursor en el menú de pausa
 };
 
 const canvas = document.getElementById( 'game' );
@@ -327,7 +336,65 @@ function updateExplosions( dt ) {
   state.explosions = state.explosions.filter( ( ex ) => ex.elapsed < EXPLOSION_DURATION );
 }
 
+// Pausa
+function togglePause() {
+  if ( state.paused ) {
+    state.paused = false;
+  } else if ( PAUSE_PHASES.includes( state.phase ) ) {
+    state.paused = true;
+    state.input.left = false;
+    state.input.right = false;
+  }
+  state.hoverButton = null;
+  canvas.style.cursor = 'default';
+}
+
+// Cambia al nivel n desde el menú de pausa, conservando puntaje y vidas
+function selectLevel( n ) {
+  state.paused = false;
+  state.hoverButton = null;
+  canvas.style.cursor = 'default';
+  loadLevel( n );
+}
+
+// Botones del menú de pausa: { id, label, x, y, w, h, level? }
+function pauseButtons() {
+  const cx = CANVAS_W / 2;
+  const buttons = [
+    { id: 'resume', label: 'Continuar', x: cx - BTN_W / 2, y: 230, w: BTN_W, h: BTN_H },
+  ];
+
+  const n = LEVELS.length;
+  const rowW = n * LEVEL_BTN_W + ( n - 1 ) * BTN_GAP;
+  const startX = cx - rowW / 2;
+  for ( let i = 0; i < n; i++ ) {
+    buttons.push( {
+      id: 'level-' + ( i + 1 ),
+      level: i + 1,
+      label: 'Nivel ' + ( i + 1 ),
+      x: startX + i * ( LEVEL_BTN_W + BTN_GAP ),
+      y: 360,
+      w: LEVEL_BTN_W,
+      h: BTN_H,
+    } );
+  }
+  return buttons;
+}
+
+function buttonAt( x, y ) {
+  return pauseButtons().find( ( b ) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h ) || null;
+}
+
+function pressButton( btn ) {
+  if ( btn.id === 'resume' ) {
+    togglePause();
+  } else if ( btn.level ) {
+    selectLevel( btn.level );
+  }
+}
+
 function update( dt ) {
+  if ( state.paused ) return;
   updatePaddle( dt );
   updateExplosions( dt );
 
@@ -431,6 +498,44 @@ function draw() {
       'Pulsa Espacio o haz clic para continuar'
     );
   }
+
+  if ( state.paused ) drawPauseMenu();
+}
+
+function drawPauseMenu() {
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+  ctx.fillRect( 0, 0, CANVAS_W, CANVAS_H );
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 48px monospace';
+  ctx.fillText( 'Pausa', CANVAS_W / 2, 170 );
+
+  ctx.fillStyle = '#ccc';
+  ctx.font = '20px monospace';
+  ctx.fillText( 'Cambiar de nivel:', CANVAS_W / 2, 330 );
+
+  for ( const b of pauseButtons() ) {
+    const hover = state.hoverButton === b.id;
+    const current = b.level === state.level;
+
+    ctx.fillStyle = hover ? '#3a6ea5' : ( current ? '#2a4a2a' : '#222' );
+    ctx.fillRect( b.x, b.y, b.w, b.h );
+    ctx.strokeStyle = current ? '#6c6' : '#888';
+    ctx.lineWidth = 2;
+    ctx.strokeRect( b.x + 1, b.y + 1, b.w - 2, b.h - 2 );
+
+    ctx.fillStyle = '#fff';
+    ctx.font = '20px monospace';
+    ctx.fillText( b.label, b.x + b.w / 2, b.y + b.h / 2 );
+  }
+
+  ctx.fillStyle = '#aaa';
+  ctx.font = '16px monospace';
+  ctx.fillText( 'P / Esc / Espacio: continuar   ·   1-' + LEVELS.length + ': elegir nivel', CANVAS_W / 2, 460 );
+  ctx.fillText( 'Nivel actual en verde · se conservan puntos y vidas', CANVAS_W / 2, 488 );
 }
 
 function drawOverlay( title, scoreText, hint ) {
@@ -465,6 +570,26 @@ function setKey( code, pressed ) {
 }
 
 window.addEventListener( 'keydown', ( e ) => {
+  if ( e.code === 'KeyP' || e.code === 'Escape' ) {
+    e.preventDefault();
+    if ( !e.repeat ) togglePause();
+    return;
+  }
+  if ( state.paused ) {
+    // En pausa: Espacio continúa, los dígitos eligen nivel y M sigue silenciando; lo demás se ignora
+    if ( e.code === 'Space' ) {
+      e.preventDefault();
+      if ( !e.repeat ) togglePause();
+      return;
+    }
+    const digit = /^(?:Digit|Numpad)(\d)$/.exec( e.code );
+    if ( digit ) {
+      const n = Number( digit[ 1 ] );
+      if ( n >= 1 && n <= LEVELS.length && !e.repeat ) selectLevel( n );
+      return;
+    }
+    if ( e.code !== 'KeyM' ) return;
+  }
   if ( e.code === 'Space' ) {
     e.preventDefault();
     if ( !e.repeat ) handleAction();
@@ -481,12 +606,33 @@ window.addEventListener( 'keyup', ( e ) => {
   if ( setKey( e.code, false ) ) e.preventDefault();
 } );
 
-canvas.addEventListener( 'mousemove', ( e ) => {
+// Convierte la posición del ratón a coordenadas del canvas (por si se escala con CSS)
+function canvasPoint( e ) {
   const rect = canvas.getBoundingClientRect();
-  state.input.mouseX = ( e.clientX - rect.left ) * ( CANVAS_W / rect.width );
+  return {
+    x: ( e.clientX - rect.left ) * ( CANVAS_W / rect.width ),
+    y: ( e.clientY - rect.top ) * ( CANVAS_H / rect.height ),
+  };
+}
+
+canvas.addEventListener( 'mousemove', ( e ) => {
+  const pt = canvasPoint( e );
+  if ( state.paused ) {
+    const btn = buttonAt( pt.x, pt.y );
+    state.hoverButton = btn ? btn.id : null;
+    canvas.style.cursor = btn ? 'pointer' : 'default';
+    return;
+  }
+  state.input.mouseX = pt.x;
 } );
 
-canvas.addEventListener( 'mousedown', () => {
+canvas.addEventListener( 'mousedown', ( e ) => {
+  if ( state.paused ) {
+    const pt = canvasPoint( e );
+    const btn = buttonAt( pt.x, pt.y );
+    if ( btn ) pressButton( btn );
+    return;
+  }
   handleAction();
 } );
 
