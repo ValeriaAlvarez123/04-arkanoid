@@ -93,6 +93,8 @@ const SOUND_FILES = {
   break: 'assets/sounds/break-sound.mp3',
 };
 const MUTED_KEY = 'arkanoid:muted';    // valor guardado: 'true' | 'false'
+const HUD_SOUND_ON_TEXT = 'M: Sonido ON';    // indicador del HUD con sonido activo
+const HUD_SOUND_OFF_TEXT = 'M: Sonido OFF';  // indicador del HUD con sonido silenciado
 
 // Power-ups: cápsulas que suelta un bloque al romperse y dan puntos al atraparlas
 const POWERUP_DROP_CHANCE = 0.15;
@@ -582,7 +584,7 @@ function drawHud() {
   const livesLabelW = ctx.measureText( 'Vidas:' ).width;
   ctx.fillStyle = '#aaa';
   ctx.font = '16px monospace';
-  ctx.fillText( state.muted ? 'M: sonido off' : 'M: silenciar', iconsX - 10 - livesLabelW - 20, HUD_H / 2 );
+  ctx.fillText( state.muted ? HUD_SOUND_OFF_TEXT : HUD_SOUND_ON_TEXT, iconsX - 10 - livesLabelW - 20, HUD_H / 2 );
 }
 
 function draw() {

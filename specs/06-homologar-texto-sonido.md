@@ -1,6 +1,6 @@
 # SPEC 06 — Homologar el texto del indicador de sonido
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 05
 > **Fecha:** 2026-12-10
 > **Objetivo:** Que el HUD muestre `M: Sonido ON` con sonido activo y `M: Sonido OFF` con sonido silenciado, con un formato homogéneo.
@@ -40,11 +40,11 @@ No hay campos nuevos en `state`. Se reutiliza `state.muted`.
 
 ## Criterios de aceptación
 
-- [ ] Con sonido activo, el HUD muestra `M: Sonido ON`.
-- [ ] Con sonido silenciado, el HUD muestra `M: Sonido OFF`.
-- [ ] Ya no aparece `M: silenciar` ni `M: sonido off` en el juego.
-- [ ] El texto no se solapa con vidas ni puntaje.
-- [ ] Silenciar y recargar la página conserva el estado y el texto correcto.
+- [x] Con sonido activo, el HUD muestra `M: Sonido ON`.
+- [x] Con sonido silenciado, el HUD muestra `M: Sonido OFF`.
+- [x] Ya no aparece `M: silenciar` ni `M: sonido off` en el juego.
+- [x] El texto no se solapa con vidas ni puntaje.
+- [x] Silenciar y recargar la página conserva el estado y el texto correcto.
 
 ## Decisiones
 
