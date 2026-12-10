@@ -1,6 +1,6 @@
 # SPEC 04 — Seis niveles y power-ups de puntos
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 02, SPEC 03
 > **Fecha:** 2026-12-10
 > **Objetivo:** Ampliar el juego a 6 niveles con muros en forma de figura y hacer que algunos bloques rotos suelten power-ups que caen y dan +25, +50 o +100 puntos si la paleta los atrapa.
@@ -122,30 +122,30 @@ Convenciones:
 
 Niveles:
 
-- [ ] Abrir `index.html` desde la raíz del repositorio carga el juego sin errores en la consola.
-- [ ] El juego tiene 6 niveles y el HUD muestra "Nivel 4", "Nivel 5" y "Nivel 6" al llegar a ellos.
-- [ ] El nivel 4 forma un corazón, el 5 una carita sonriente y el 6 un diamante.
-- [ ] Los niveles 1 a 3 siguen igual que en SPEC 03.
-- [ ] La pelota va a 540 px/s en el nivel 4, a 600 en el 5 y a 660 en el 6.
-- [ ] Al completar los niveles 1 a 5 aparece "Nivel N completado" y se pasa al siguiente conservando puntaje y vidas.
-- [ ] Al completar el nivel 6 aparece "¡Ganaste!" con el puntaje final.
-- [ ] El menú de pausa muestra "Continuar" y 6 botones de nivel en dos filas de 3, sin que se solapen con los textos.
-- [ ] En pausa, cada botón y cada tecla del 1 al 6 cargan su nivel.
+- [x] Abrir `index.html` desde la raíz del repositorio carga el juego sin errores en la consola.
+- [x] El juego tiene 6 niveles y el HUD muestra "Nivel 4", "Nivel 5" y "Nivel 6" al llegar a ellos.
+- [x] El nivel 4 forma un corazón, el 5 una carita sonriente y el 6 un diamante.
+- [x] Los niveles 1 a 3 siguen igual que en SPEC 03.
+- [x] La pelota va a 540 px/s en el nivel 4, a 600 en el 5 y a 660 en el 6.
+- [x] Al completar los niveles 1 a 5 aparece "Nivel N completado" y se pasa al siguiente conservando puntaje y vidas.
+- [x] Al completar el nivel 6 aparece "¡Ganaste!" con el puntaje final.
+- [x] El menú de pausa muestra "Continuar" y 6 botones de nivel en dos filas de 3, sin que se solapen con los textos.
+- [x] En pausa, cada botón y cada tecla del 1 al 6 cargan su nivel.
 
 Power-ups:
 
-- [ ] Al romper bloques, aproximadamente 1 de cada 7 suelta una cápsula centrada sobre el bloque.
-- [ ] Hay cápsulas verdes "+25", cian "+50" y doradas "+100", y las doradas son las menos frecuentes.
-- [ ] La "+100" cae más rápido que la "+50", y esta más rápido que la "+25".
-- [ ] Los bloques `gray` también pueden soltar cápsulas, pero solo al romperse.
-- [ ] Atrapar una cápsula con la paleta suma exactamente su valor al puntaje y la cápsula desaparece.
-- [ ] Al atrapar una cápsula suena `ball-bounce.mp3`, y no suena si el juego está silenciado con M.
-- [ ] Una cápsula que sale por el borde inferior desaparece, no da puntos y no quita vidas.
-- [ ] Al perder una vida desaparecen todas las cápsulas en pantalla.
-- [ ] Al romper el último bloque de un nivel desaparecen todas las cápsulas y no se suman sus puntos.
-- [ ] Al cambiar de nivel desde la pausa o reiniciar la partida no queda ninguna cápsula en pantalla.
-- [ ] En pausa las cápsulas se quedan quietas y al continuar siguen cayendo desde donde estaban.
-- [ ] Romper un bloque sigue sumando 10 puntos (20 si es `gray`), además de lo que den las cápsulas.
+- [x] Al romper bloques, aproximadamente 1 de cada 7 suelta una cápsula centrada sobre el bloque.
+- [x] Hay cápsulas verdes "+25", cian "+50" y doradas "+100", y las doradas son las menos frecuentes.
+- [x] La "+100" cae más rápido que la "+50", y esta más rápido que la "+25".
+- [x] Los bloques `gray` también pueden soltar cápsulas, pero solo al romperse.
+- [x] Atrapar una cápsula con la paleta suma exactamente su valor al puntaje y la cápsula desaparece.
+- [x] Al atrapar una cápsula suena `ball-bounce.mp3`, y no suena si el juego está silenciado con M.
+- [x] Una cápsula que sale por el borde inferior desaparece, no da puntos y no quita vidas.
+- [x] Al perder una vida desaparecen todas las cápsulas en pantalla.
+- [x] Al romper el último bloque de un nivel desaparecen todas las cápsulas y no se suman sus puntos.
+- [x] Al cambiar de nivel desde la pausa o reiniciar la partida no queda ninguna cápsula en pantalla.
+- [x] En pausa las cápsulas se quedan quietas y al continuar siguen cayendo desde donde estaban.
+- [x] Romper un bloque sigue sumando 10 puntos (20 si es `gray`), además de lo que den las cápsulas.
 
 ---
 
