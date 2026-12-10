@@ -17,6 +17,7 @@ Specs implementadas (todas en `specs/`, estado `Implementado`):
 | `03-sonidos-y-niveles` | Sonidos con silencio persistente (tecla M), 3 niveles, bloques `gray` de 2 golpes. |
 | `04-niveles-y-power-ups` | 6 niveles con figuras, menú de pausa con selector de nivel, cápsulas de +25/+50/+100. |
 | `05-indicador-silencio-visible` | Pista `M: silenciar` / `M: sonido off` siempre visible en el HUD y `M: sonido` en la ayuda de pausa. |
+| `06-homologar-texto-sonido` | El HUD muestra `M: Sonido ON` / `M: Sonido OFF` según el estado de silencio. |
 
 Al cerrar una spec nueva, añade su fila a esta tabla.
 
