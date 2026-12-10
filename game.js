@@ -261,6 +261,7 @@ function updateBall( dt ) {
 }
 
 function loseLife() {
+  state.powerups = [];
   state.lives -= 1;
   if ( state.lives <= 0 ) {
     state.phase = 'gameover';
@@ -275,6 +276,7 @@ function loadLevel( n ) {
   state.level = n;
   state.bricks = createBricks();
   state.explosions = [];
+  state.powerups = [];
   state.phase = 'serve';
   stickBallToPaddle();
 }
@@ -314,6 +316,7 @@ function collideBallBricks() {
 
       if ( state.bricks.every( ( other ) => !other.alive ) ) {
         state.phase = 'clearing';   // se pasa a 'levelclear' o 'won' cuando termine la última explosión
+        state.powerups = [];        // las cápsulas que caían se pierden sin dar puntos
         return;
       }
       maybeDropPowerup( br );
@@ -392,12 +395,22 @@ function maybeDropPowerup( br ) {
   } );
 }
 
-// Mueve los power-ups hacia abajo y borra los que salen por el borde inferior (solo en 'playing')
+// Mueve los power-ups hacia abajo (solo en 'playing'). Si uno se solapa con la paleta,
+// suma sus puntos y suena el rebote; los atrapados y los que salen por abajo se borran.
 function updatePowerups( dt ) {
-  for ( const pu of state.powerups ) {
+  const p = state.paddle;
+  state.powerups = state.powerups.filter( ( pu ) => {
     pu.y += pu.vy * dt;
-  }
-  state.powerups = state.powerups.filter( ( pu ) => pu.y <= CANVAS_H );
+
+    const caught = pu.x < p.x + p.w && pu.x + pu.w > p.x &&
+                   pu.y < p.y + p.h && pu.y + pu.h > p.y;
+    if ( caught ) {
+      state.score += pu.points;
+      playSound( 'bounce' );
+      return false;
+    }
+    return pu.y <= CANVAS_H;
+  } );
 }
 
 // Avanza las explosiones en curso y elimina las terminadas (se llama en todas las fases)
