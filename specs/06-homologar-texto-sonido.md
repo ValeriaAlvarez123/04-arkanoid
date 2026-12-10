@@ -1,6 +1,6 @@
 # SPEC 06 — Homologar el texto del indicador de sonido
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
 > **Depende de:** SPEC 05
 > **Fecha:** 2026-12-10
 > **Objetivo:** Que el HUD muestre `M: Sonido ON` con sonido activo y `M: Sonido OFF` con sonido silenciado, con un formato homogéneo.
